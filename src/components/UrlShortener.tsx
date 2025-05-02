@@ -1,0 +1,85 @@
+
+import React, { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { shortenUrl, copyToClipboard } from "@/services/urlService";
+import { Link, Clipboard } from "lucide-react";
+
+const UrlShortener: React.FC = () => {
+  const [url, setUrl] = useState("");
+  const [shortenedUrl, setShortenedUrl] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!url.trim()) return;
+    
+    setIsLoading(true);
+    try {
+      const result = shortenUrl(url.trim());
+      const baseUrl = window.location.origin;
+      setShortenedUrl(`${baseUrl}/r/${result.shortCode}`);
+    } catch (error) {
+      // Error already handled by the service
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  
+  const handleCopy = () => {
+    if (shortenedUrl) {
+      copyToClipboard(shortenedUrl);
+    }
+  };
+  
+  return (
+    <div className="max-w-xl mx-auto p-6 bg-white rounded-lg shadow-md">
+      <div className="mb-6 text-center">
+        <h2 className="text-2xl font-bold text-gray-800">Shorten Your URL</h2>
+        <p className="text-gray-600 mt-2">Paste your long URL below to create a shorter, more manageable link</p>
+      </div>
+      
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="flex flex-col md:flex-row gap-3">
+          <div className="relative flex-grow">
+            <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <Link className="h-5 w-5 text-gray-400" />
+            </div>
+            <Input
+              type="text"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="Enter your long URL here"
+              className="pl-10"
+              disabled={isLoading}
+            />
+          </div>
+          <Button 
+            type="submit"
+            disabled={isLoading || !url.trim()}
+            className="md:w-auto w-full"
+          >
+            {isLoading ? "Shortening..." : "Shorten URL"}
+          </Button>
+        </div>
+      </form>
+      
+      {shortenedUrl && (
+        <div className="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
+          <div className="flex flex-col md:flex-row items-center justify-between">
+            <div className="text-gray-700 font-medium mb-2 md:mb-0 break-all">
+              {shortenedUrl}
+            </div>
+            <Button variant="outline" onClick={handleCopy} className="flex items-center gap-2">
+              <Clipboard className="h-4 w-4" />
+              <span>Copy</span>
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default UrlShortener;

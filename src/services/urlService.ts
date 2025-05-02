@@ -1,0 +1,101 @@
+
+import { ShortenedUrl } from "@/types/url";
+import { toast } from "sonner";
+
+// Store URLs in local storage for the demo
+const STORAGE_KEY = "shortened_urls";
+
+// Generate a random short code
+export const generateShortCode = (): string => {
+  const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  let result = "";
+  const length = 6;
+  
+  for (let i = 0; i < length; i++) {
+    result += characters.charAt(Math.floor(Math.random() * characters.length));
+  }
+  
+  return result;
+};
+
+// Get all shortened URLs
+export const getAllUrls = (): ShortenedUrl[] => {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  return stored ? JSON.parse(stored) : [];
+};
+
+// Save URLs to storage
+const saveUrls = (urls: ShortenedUrl[]): void => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(urls));
+};
+
+// Create a new shortened URL
+export const shortenUrl = (originalUrl: string): ShortenedUrl => {
+  // Validate URL
+  try {
+    // Add protocol if missing
+    if (!originalUrl.startsWith('http://') && !originalUrl.startsWith('https://')) {
+      originalUrl = 'https://' + originalUrl;
+    }
+    
+    // Check if valid URL
+    new URL(originalUrl);
+  } catch (e) {
+    toast.error("Please enter a valid URL");
+    throw new Error("Invalid URL");
+  }
+  
+  const urls = getAllUrls();
+  
+  // Check if URL already exists
+  const existing = urls.find(url => url.originalUrl === originalUrl);
+  if (existing) {
+    toast.info("URL already shortened");
+    return existing;
+  }
+  
+  const newUrl: ShortenedUrl = {
+    id: Date.now().toString(),
+    originalUrl,
+    shortCode: generateShortCode(),
+    createdAt: new Date(),
+    clicks: 0
+  };
+  
+  urls.push(newUrl);
+  saveUrls(urls);
+  
+  toast.success("URL shortened successfully");
+  return newUrl;
+};
+
+// Get URL by short code
+export const getUrlByShortCode = (shortCode: string): ShortenedUrl | undefined => {
+  const urls = getAllUrls();
+  return urls.find(url => url.shortCode === shortCode);
+};
+
+// Record a click on a shortened URL
+export const recordClick = (shortCode: string): ShortenedUrl | undefined => {
+  const urls = getAllUrls();
+  const urlIndex = urls.findIndex(url => url.shortCode === shortCode);
+  
+  if (urlIndex !== -1) {
+    urls[urlIndex].clicks += 1;
+    saveUrls(urls);
+    return urls[urlIndex];
+  }
+  
+  return undefined;
+};
+
+// Copy shortened URL to clipboard
+export const copyToClipboard = (url: string): void => {
+  navigator.clipboard.writeText(url)
+    .then(() => {
+      toast.success("Copied to clipboard");
+    })
+    .catch(() => {
+      toast.error("Failed to copy URL");
+    });
+};
