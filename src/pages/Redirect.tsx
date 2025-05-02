@@ -31,6 +31,7 @@ const Redirect: React.FC = () => {
       setCountdown((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
+          // Direct redirect to the original URL
           window.location.href = url.originalUrl;
           return 0;
         }
@@ -77,7 +78,7 @@ const Redirect: React.FC = () => {
             
             <div className="flex flex-col md:flex-row gap-2 justify-center">
               <button
-                onClick={() => window.location.href = originalUrl || "/"}
+                onClick={() => originalUrl && (window.location.href = originalUrl)}
                 className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
               >
                 Redirect Now

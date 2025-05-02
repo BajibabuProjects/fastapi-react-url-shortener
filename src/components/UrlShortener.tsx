@@ -18,8 +18,8 @@ const UrlShortener: React.FC = () => {
     setIsLoading(true);
     try {
       const result = shortenUrl(url.trim());
-      const baseUrl = window.location.origin;
-      setShortenedUrl(`${baseUrl}/r/${result.shortCode}`);
+      // Use a shorter URL format with just the path
+      setShortenedUrl(`/r/${result.shortCode}`);
     } catch (error) {
       // Error already handled by the service
     } finally {
@@ -29,7 +29,9 @@ const UrlShortener: React.FC = () => {
   
   const handleCopy = () => {
     if (shortenedUrl) {
-      copyToClipboard(shortenedUrl);
+      // Add the window location origin to create a full URL for copying
+      const fullUrl = `${window.location.origin}${shortenedUrl}`;
+      copyToClipboard(fullUrl);
     }
   };
   
@@ -68,8 +70,13 @@ const UrlShortener: React.FC = () => {
       {shortenedUrl && (
         <div className="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
           <div className="flex flex-col md:flex-row items-center justify-between">
-            <div className="text-gray-700 font-medium mb-2 md:mb-0 break-all">
-              {shortenedUrl}
+            <div className="text-gray-700 font-medium mb-2 md:mb-0">
+              <a 
+                href={shortenedUrl} 
+                className="text-blue-600 hover:underline"
+              >
+                {`${window.location.host}${shortenedUrl}`}
+              </a>
             </div>
             <Button variant="outline" onClick={handleCopy} className="flex items-center gap-2">
               <Clipboard className="h-4 w-4" />
