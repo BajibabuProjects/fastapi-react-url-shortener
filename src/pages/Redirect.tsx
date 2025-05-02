@@ -23,23 +23,35 @@ const Redirect: React.FC = () => {
       return;
     }
     
-    setOriginalUrl(url.originalUrl);
-    recordClick(shortCode);
-    
-    // Countdown before redirect
-    const timer = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          // Direct redirect to the original URL
-          window.location.href = url.originalUrl;
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    
-    return () => clearInterval(timer);
+    // Make sure originalUrl is valid
+    try {
+      // Add protocol if missing
+      let urlToRedirect = url.originalUrl;
+      if (!urlToRedirect.startsWith('http://') && !urlToRedirect.startsWith('https://')) {
+        urlToRedirect = 'https://' + urlToRedirect;
+      }
+      
+      setOriginalUrl(urlToRedirect);
+      recordClick(shortCode);
+      
+      // Countdown before redirect
+      const timer = setInterval(() => {
+        setCountdown((prev) => {
+          if (prev <= 1) {
+            clearInterval(timer);
+            // Direct redirect to the original URL
+            window.location.href = urlToRedirect;
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      
+      return () => clearInterval(timer);
+    } catch (error) {
+      setError("Invalid destination URL");
+      return;
+    }
   }, [shortCode, navigate]);
   
   return (

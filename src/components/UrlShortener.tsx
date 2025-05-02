@@ -18,7 +18,7 @@ const UrlShortener: React.FC = () => {
     setIsLoading(true);
     try {
       const result = shortenUrl(url.trim());
-      // Use a shorter URL format with just the path
+      // Store just the shortCode path
       setShortenedUrl(`/r/${result.shortCode}`);
     } catch (error) {
       // Error already handled by the service
@@ -73,6 +73,8 @@ const UrlShortener: React.FC = () => {
             <div className="text-gray-700 font-medium mb-2 md:mb-0">
               <a 
                 href={shortenedUrl} 
+                target="_blank"
+                rel="noopener noreferrer"
                 className="text-blue-600 hover:underline"
               >
                 {`${window.location.host}${shortenedUrl}`}

@@ -71,6 +71,8 @@ const UrlHistory: React.FC = () => {
                 <span className="text-sm font-semibold text-gray-600 mr-2">Short URL: </span>
                 <a 
                   href={`/r/${url.shortCode}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-blue-600 hover:underline text-sm"
                 >
                   {`${window.location.host}/r/${url.shortCode}`}
