@@ -16,6 +16,7 @@ const Redirect: React.FC = () => {
       return;
     }
     
+    console.log("Redirecting with shortCode:", shortCode);
     const url = getUrlByShortCode(shortCode);
     
     if (!url) {
@@ -39,6 +40,7 @@ const Redirect: React.FC = () => {
         setCountdown((prev) => {
           if (prev <= 1) {
             clearInterval(timer);
+            console.log("Redirecting to:", urlToRedirect);
             // Direct redirect to the original URL
             window.location.href = urlToRedirect;
             return 0;
@@ -49,6 +51,7 @@ const Redirect: React.FC = () => {
       
       return () => clearInterval(timer);
     } catch (error) {
+      console.error("Error redirecting:", error);
       setError("Invalid destination URL");
       return;
     }

@@ -18,9 +18,11 @@ const UrlShortener: React.FC = () => {
     setIsLoading(true);
     try {
       const result = shortenUrl(url.trim());
+      console.log("Shortened URL result:", result);
       // Store just the shortCode path
       setShortenedUrl(`/r/${result.shortCode}`);
     } catch (error) {
+      console.error("Error shortening URL:", error);
       // Error already handled by the service
     } finally {
       setIsLoading(false);
@@ -31,6 +33,7 @@ const UrlShortener: React.FC = () => {
     if (shortenedUrl) {
       // Add the window location origin to create a full URL for copying
       const fullUrl = `${window.location.origin}${shortenedUrl}`;
+      console.log("Copying to clipboard:", fullUrl);
       copyToClipboard(fullUrl);
     }
   };

@@ -23,27 +23,43 @@ export const generateShortCode = (): string => {
 
 // Get all shortened URLs and filter out expired ones
 export const getAllUrls = (): ShortenedUrl[] => {
-  const stored = localStorage.getItem(STORAGE_KEY);
-  const urls = stored ? JSON.parse(stored) : [];
-  
-  // Filter out expired URLs
-  const now = new Date().getTime();
-  const validUrls = urls.filter((url: ShortenedUrl) => {
-    const createdTime = new Date(url.createdAt).getTime();
-    return now - createdTime < EXPIRATION_TIME;
-  });
-  
-  // If we filtered out some URLs, save the updated list
-  if (validUrls.length < urls.length) {
-    saveUrls(validUrls);
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    const urls = stored ? JSON.parse(stored) : [];
+    
+    // Convert date strings back to Date objects
+    urls.forEach((url: ShortenedUrl) => {
+      if (typeof url.createdAt === 'string') {
+        url.createdAt = new Date(url.createdAt);
+      }
+    });
+    
+    // Filter out expired URLs
+    const now = new Date().getTime();
+    const validUrls = urls.filter((url: ShortenedUrl) => {
+      const createdTime = new Date(url.createdAt).getTime();
+      return now - createdTime < EXPIRATION_TIME;
+    });
+    
+    // If we filtered out some URLs, save the updated list
+    if (validUrls.length < urls.length) {
+      saveUrls(validUrls);
+    }
+    
+    return validUrls;
+  } catch (error) {
+    console.error("Error getting URLs:", error);
+    return [];
   }
-  
-  return validUrls;
 };
 
 // Save URLs to storage
 const saveUrls = (urls: ShortenedUrl[]): void => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(urls));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(urls));
+  } catch (error) {
+    console.error("Error saving URLs:", error);
+  }
 };
 
 // Create a new shortened URL
@@ -89,8 +105,11 @@ export const shortenUrl = (originalUrl: string): ShortenedUrl => {
 
 // Get URL by short code
 export const getUrlByShortCode = (shortCode: string): ShortenedUrl | undefined => {
+  console.log("Looking for shortCode:", shortCode);
   const urls = getAllUrls();
-  return urls.find(url => url.shortCode === shortCode);
+  const foundUrl = urls.find(url => url.shortCode === shortCode);
+  console.log("Found URL:", foundUrl);
+  return foundUrl;
 };
 
 // Record a click on a shortened URL

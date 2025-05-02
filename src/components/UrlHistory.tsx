@@ -10,16 +10,18 @@ const UrlHistory: React.FC = () => {
   
   useEffect(() => {
     // Get all URLs from storage
-    setUrls(getAllUrls().sort((a, b) => 
-      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    ));
+    const loadUrls = () => {
+      const allUrls = getAllUrls().sort((a, b) => 
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+      console.log("Loaded URLs:", allUrls);
+      setUrls(allUrls);
+    };
+    
+    loadUrls();
     
     // Setup interval to refresh the list every 5 seconds
-    const interval = setInterval(() => {
-      setUrls(getAllUrls().sort((a, b) => 
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      ));
-    }, 5000);
+    const interval = setInterval(loadUrls, 5000);
     
     return () => clearInterval(interval);
   }, []);
@@ -30,7 +32,9 @@ const UrlHistory: React.FC = () => {
   
   const handleCopy = (shortCode: string) => {
     const baseUrl = window.location.origin;
-    copyToClipboard(`${baseUrl}/r/${shortCode}`);
+    const fullUrl = `${baseUrl}/r/${shortCode}`;
+    console.log("Copying from history:", fullUrl);
+    copyToClipboard(fullUrl);
   };
   
   // Format date to a readable format
