@@ -5,6 +5,9 @@ import { toast } from "sonner";
 // Store URLs in local storage for the demo
 const STORAGE_KEY = "shortened_urls";
 
+// Set expiration time to 24 hours (in milliseconds)
+const EXPIRATION_TIME = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+
 // Generate a random short code
 export const generateShortCode = (): string => {
   const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -18,10 +21,24 @@ export const generateShortCode = (): string => {
   return result;
 };
 
-// Get all shortened URLs
+// Get all shortened URLs and filter out expired ones
 export const getAllUrls = (): ShortenedUrl[] => {
   const stored = localStorage.getItem(STORAGE_KEY);
-  return stored ? JSON.parse(stored) : [];
+  const urls = stored ? JSON.parse(stored) : [];
+  
+  // Filter out expired URLs
+  const now = new Date().getTime();
+  const validUrls = urls.filter((url: ShortenedUrl) => {
+    const createdTime = new Date(url.createdAt).getTime();
+    return now - createdTime < EXPIRATION_TIME;
+  });
+  
+  // If we filtered out some URLs, save the updated list
+  if (validUrls.length < urls.length) {
+    saveUrls(validUrls);
+  }
+  
+  return validUrls;
 };
 
 // Save URLs to storage
@@ -45,6 +62,7 @@ export const shortenUrl = (originalUrl: string): ShortenedUrl => {
     throw new Error("Invalid URL");
   }
   
+  // Clean up expired URLs before adding a new one
   const urls = getAllUrls();
   
   // Check if URL already exists

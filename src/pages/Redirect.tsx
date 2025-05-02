@@ -19,7 +19,7 @@ const Redirect: React.FC = () => {
     const url = getUrlByShortCode(shortCode);
     
     if (!url) {
-      setError("URL not found");
+      setError("URL not found or has expired");
       return;
     }
     

@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { getAllUrls, copyToClipboard } from "@/services/urlService";
 import { ShortenedUrl } from "@/types/url";
-import { Clipboard } from "lucide-react";
+import { Clipboard, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const UrlHistory: React.FC = () => {
@@ -40,6 +40,21 @@ const UrlHistory: React.FC = () => {
       month: 'short',
       day: 'numeric',
     });
+  };
+  
+  // Calculate time remaining until expiration
+  const getTimeRemaining = (createdAt: Date) => {
+    const created = new Date(createdAt).getTime();
+    const now = new Date().getTime();
+    const elapsed = now - created;
+    const dayInMs = 24 * 60 * 60 * 1000;
+    
+    if (elapsed >= dayInMs) return "Expired";
+    
+    const hoursLeft = Math.floor((dayInMs - elapsed) / (60 * 60 * 1000));
+    const minutesLeft = Math.floor(((dayInMs - elapsed) % (60 * 60 * 1000)) / (60 * 1000));
+    
+    return `${hoursLeft}h ${minutesLeft}m remaining`;
   };
   
   return (
@@ -90,6 +105,11 @@ const UrlHistory: React.FC = () => {
                   <Clipboard className="h-4 w-4" />
                 </Button>
               </div>
+            </div>
+            
+            <div className="mt-1 flex items-center text-xs text-gray-500">
+              <Clock className="h-3 w-3 mr-1" />
+              <span>{getTimeRemaining(url.createdAt)}</span>
             </div>
           </div>
         ))}

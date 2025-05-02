@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { shortenUrl, copyToClipboard } from "@/services/urlService";
-import { Link, Clipboard } from "lucide-react";
+import { Link, Clipboard, Clock } from "lucide-react";
 
 const UrlShortener: React.FC = () => {
   const [url, setUrl] = useState("");
@@ -84,6 +84,10 @@ const UrlShortener: React.FC = () => {
               <Clipboard className="h-4 w-4" />
               <span>Copy</span>
             </Button>
+          </div>
+          <div className="mt-2 flex items-center text-xs text-gray-500">
+            <Clock className="h-3 w-3 mr-1" />
+            <span>This link will expire in 24 hours</span>
           </div>
         </div>
       )}
