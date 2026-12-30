@@ -4,26 +4,31 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { shortenUrl, copyToClipboard } from "@/services/urlService";
 import { Link, Clipboard, Clock } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { ShortenedUrl } from "@/types/url";
 
 const UrlShortener: React.FC = () => {
   const [url, setUrl] = useState("");
-  const [shortenedUrl, setShortenedUrl] = useState("");
+  const [result, setResult] = useState<ShortenedUrl | null>(null);
+  const shortenedUrl = result ? `/r/${result.shortCode}` : "";
   const [isLoading, setIsLoading] = useState(false);
+  const queryClient = useQueryClient();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!url.trim()) return;
     
     setIsLoading(true);
+    setResult(null);
     try {
-      const result = shortenUrl(url.trim());
-      console.log("Shortened URL result:", result);
-      // Store just the shortCode path
-      setShortenedUrl(`/r/${result.shortCode}`);
+      const result = await shortenUrl(url.trim());
+      setResult(result);
+      toast.success("Your short link is ready");
+      void queryClient.invalidateQueries({ queryKey: ["urls"] });
     } catch (error) {
-      console.error("Error shortening URL:", error);
-      // Error already handled by the service
+      toast.error(error instanceof Error ? error.message : "Failed to shorten URL");
     } finally {
       setIsLoading(false);
     }
@@ -31,10 +36,8 @@ const UrlShortener: React.FC = () => {
   
   const handleCopy = () => {
     if (shortenedUrl) {
-      // Add the window location origin to create a full URL for copying
       const fullUrl = `${window.location.origin}${shortenedUrl}`;
-      console.log("Copying to clipboard:", fullUrl);
-      copyToClipboard(fullUrl);
+      void copyToClipboard(fullUrl);
     }
   };
   
@@ -56,6 +59,7 @@ const UrlShortener: React.FC = () => {
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="Enter your long URL here"
+              aria-label="URL to shorten"
               className="pl-10"
               disabled={isLoading}
             />
@@ -90,7 +94,7 @@ const UrlShortener: React.FC = () => {
           </div>
           <div className="mt-2 flex items-center text-xs text-gray-500">
             <Clock className="h-3 w-3 mr-1" />
-            <span>This link will expire in 24 hours</span>
+            <span>Expires {result?.expiresAt.toLocaleString()}</span>
           </div>
         </div>
       )}

@@ -1,0 +1,8 @@
+.git
+node_modules
+dist
+.playwright-cli
+output
+.env
+.env.*
+*.log

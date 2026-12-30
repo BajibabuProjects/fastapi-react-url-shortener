@@ -22,3 +22,18 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Python/backend runtime files
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.db
+*.db-shm
+*.db-wal
+data/
+.env
+.env.*
+!.env.example
+.playwright-cli/
+output/playwright/

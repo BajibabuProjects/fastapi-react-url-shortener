@@ -1,40 +1,37 @@
 
-import React, { useState, useEffect } from "react";
-import { getAllUrls, copyToClipboard } from "@/services/urlService";
-import { ShortenedUrl } from "@/types/url";
+import React from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getAllUrls, copyToClipboard, fullShortUrl } from "@/services/urlService";
 import { Clipboard, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const UrlHistory: React.FC = () => {
-  const [urls, setUrls] = useState<ShortenedUrl[]>([]);
-  
-  useEffect(() => {
-    // Get all URLs from storage
-    const loadUrls = () => {
-      const allUrls = getAllUrls().sort((a, b) => 
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      );
-      console.log("Loaded URLs:", allUrls);
-      setUrls(allUrls);
-    };
-    
-    loadUrls();
-    
-    // Setup interval to refresh the list every 5 seconds
-    const interval = setInterval(loadUrls, 5000);
-    
-    return () => clearInterval(interval);
-  }, []);
+  const { data: urls = [], isPending, error, refetch } = useQuery({
+    queryKey: ["urls"],
+    queryFn: getAllUrls,
+    refetchInterval: 10000,
+    retry: 1,
+  });
+
+  if (isPending) {
+    return <p className="mt-6 text-center text-gray-500" role="status">Loading your links...</p>;
+  }
+
+  if (error) {
+    return (
+      <div className="max-w-xl mx-auto mt-8 p-6 bg-white rounded-lg shadow-md" role="alert">
+        <p className="text-red-600">{error.message}</p>
+        <Button variant="outline" className="mt-3" onClick={() => void refetch()}>Retry</Button>
+      </div>
+    );
+  }
   
   if (urls.length === 0) {
     return null;
   }
   
   const handleCopy = (shortCode: string) => {
-    const baseUrl = window.location.origin;
-    const fullUrl = `${baseUrl}/r/${shortCode}`;
-    console.log("Copying from history:", fullUrl);
-    copyToClipboard(fullUrl);
+    void copyToClipboard(fullShortUrl(shortCode));
   };
   
   // Format date to a readable format
@@ -47,16 +44,11 @@ const UrlHistory: React.FC = () => {
   };
   
   // Calculate time remaining until expiration
-  const getTimeRemaining = (createdAt: Date) => {
-    const created = new Date(createdAt).getTime();
-    const now = new Date().getTime();
-    const elapsed = now - created;
-    const dayInMs = 24 * 60 * 60 * 1000;
-    
-    if (elapsed >= dayInMs) return "Expired";
-    
-    const hoursLeft = Math.floor((dayInMs - elapsed) / (60 * 60 * 1000));
-    const minutesLeft = Math.floor(((dayInMs - elapsed) % (60 * 60 * 1000)) / (60 * 1000));
+  const getTimeRemaining = (expiresAt: Date) => {
+    const remaining = expiresAt.getTime() - Date.now();
+    if (remaining <= 0) return "Expired";
+    const hoursLeft = Math.floor(remaining / (60 * 60 * 1000));
+    const minutesLeft = Math.floor((remaining % (60 * 60 * 1000)) / (60 * 1000));
     
     return `${hoursLeft}h ${minutesLeft}m remaining`;
   };
@@ -113,7 +105,7 @@ const UrlHistory: React.FC = () => {
             
             <div className="mt-1 flex items-center text-xs text-gray-500">
               <Clock className="h-3 w-3 mr-1" />
-              <span>{getTimeRemaining(url.createdAt)}</span>
+              <span>{getTimeRemaining(url.expiresAt)}</span>
             </div>
           </div>
         ))}
